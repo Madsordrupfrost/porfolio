@@ -80,6 +80,10 @@ body.held #grid{opacity:1.6}
 .node span{position:absolute;left:50%;top:50%;white-space:nowrap;font:700 clamp(13px,1.5vw,17px)/1 "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;pointer-events:none}
 #ring{position:absolute;border:1.5px dashed var(--line);border-radius:50%;pointer-events:none;opacity:0;transition:opacity .3s}
 body.held #ring{opacity:1}
+#bounces{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;z-index:6}
+#bounces b{font-size:clamp(28px,3.4vw,40px);font-weight:700;line-height:1;letter-spacing:-.02em;transition:transform .15s}
+#bounces b.hit{transform:scale(1.35)}
+#bounces span{color:var(--ink)}
 #toast{position:absolute;transform:translate(-50%,-50%);font:700 13px "JetBrains Mono",monospace;color:var(--ink);pointer-events:none;opacity:0;z-index:30}
 #toast.go{animation:toast .9s ease-out}
 @keyframes toast{0%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-160%)}}
@@ -100,6 +104,7 @@ body.held #ring{opacity:1}
   <div id="orb" class="idle" role="img" aria-label="Sun: hold and drag onto a node"></div>
   <div id="hint" class="m">hold and drag</div>
   <div id="toast"></div>
+  <div id="bounces" aria-live="polite"><b id="bn">0</b><span class="m">sun wall bounces</span></div>
   <div id="nodes"></div>
   <div id="files"></div>
 </main>
@@ -362,6 +367,8 @@ orb.addEventListener('pointerup',e=>{
   else{state='return';if(Math.hypot(ox,oy)<6){pop('drag me onto a node',cx,cy-30)}}
 });
 
+let bounces=0;const bnEl=$('#bn'),bxEl=$('#bounces');
+function bounce(){bounces++;bnEl.textContent=bounces;bnEl.classList.remove('hit');void bnEl.offsetWidth;bnEl.classList.add('hit');setTimeout(()=>bnEl.classList.remove('hit'),150);blip(240,.04)}
 let lt=performance.now(),fpsA=60,mx=0,my=0;
 addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY});
 function tick(t){
@@ -374,13 +381,14 @@ function tick(t){
   if(state==='fly'){
     const age=t-flyT;ox+=vx*dt/16;oy+=vy*dt/16;vx*=.985;vy*=.985;
     const L=-cx+16,Rt=innerWidth-cx-16,T=-cy+70,B=innerHeight-cy-70;
-    if(ox<L||ox>Rt){vx*=-.8;ox=Math.max(L,Math.min(Rt,ox));blip(240,.04)}
-    if(oy<T||oy>B){vy*=-.8;oy=Math.max(T,Math.min(B,oy));blip(240,.04)}
+    if(ox<L||ox>Rt){vx*=-.8;ox=Math.max(L,Math.min(Rt,ox));bounce()}
+    if(oy<T||oy>B){vy*=-.8;oy=Math.max(T,Math.min(B,oy));bounce()}
     if(age>700){vx+=-ox*.0016*dt;vy+=-oy*.0016*dt;vx*=.97;vy*=.97}
     if(age>900&&Math.hypot(ox,oy)<14){dropped++;streak=0;pop('DROPPED',cx,cy-26);blip(180,.15);state='return'}
   }else if(state==='return'){ox*=.8;oy*=.8;if(Math.hypot(ox,oy)<.5){ox=oy=0;state='home'}}
   if(state!=='fly'){orb.classList.remove('fly');if(!held&&state==='home')hint.textContent='hold and drag'}
   orb.style.left=cx+ox+'px';orb.style.top=cy+oy+'px';
+  bxEl.style.left=cx+'px';bxEl.style.top=Math.min(innerHeight-110,(cy+R+44+innerHeight-70)/2)+'px';
   hint.style.left=cx+'px';hint.style.top=cy+38+'px';hint.style.opacity=state==='home'||held?1:.0;
   $('#debug').firstChild.textContent=`x ${String(Math.round(mx)).padStart(4,'0')} y ${String(Math.round(my)).padStart(4,'0')}`;
   $('#fps').textContent=Math.round(fpsA);
