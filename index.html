@@ -373,7 +373,7 @@ orb.addEventListener('pointerup',e=>{
   else{const d=Math.hypot(ox,oy);if(d<30){state='return';if(d<6)pop('drag me onto a node',cx,cy-30)}else{state='parked';lastTouch=performance.now()}}
 });
 
-let bounces=0,lastTouch=0,catchArmed=false;const CATCH_R=110;
+let bounces=0,lastTouch=0,catchArmed=false;const CATCH_R=82;
 function catchSun(){caught++;streak++;best=Math.max(best,streak);pop(streak>2?`PERFECT ×${streak}`:'CAUGHT',cx+ox,cy+oy-20);blip(880,.12);state='parked';vx=vy=0;orb.classList.remove('fly');lastTouch=performance.now()}const bnEl=$('#bn'),bxEl=$('#bounces');
 function bounce(){bounces++;bnEl.textContent=bounces;bnEl.classList.remove('hit');void bnEl.offsetWidth;bnEl.classList.add('hit');setTimeout(()=>bnEl.classList.remove('hit'),150);blip(240,.04)}
 let lt=performance.now(),fpsA=60,mx=0,my=0;
