@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mads Frost — Game Designer and Director</title>
+<meta name="claude:search" content="An interactive portfolio for a game designer and director, laid out like a dark desktop. Visitors hold and drag a glowing orb onto orbiting nodes to open windows about work, a co-op shooter case study, an about page, an archive and contact details. The orb can also be thrown and caught as a small toy, and a debug-style HUD shows a clock, cursor position and frame rate.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--s1:#FFE07A;--s2:#FFA040;--s3:#F2552C;--ink:#110703;--dim:#3B1A0B;--line:#11070326;--panel:#FFF5E8;--on:#FFF5E8;--hov:#1107031a;--hot:#B0230F;--dot:#11070318}
+:root[data-theme=dark]{color-scheme:dark;--s1:#0B0908;--s2:#0B0908;--s3:#140B07;--ink:#FF8A2A;--dim:#D9762A;--line:#FF8A2A33;--panel:#131110;--on:#0B0908;--hov:#FF8A2A22;--dot:#FF8A2A1c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:linear-gradient(170deg,var(--s1) 0%,var(--s2) 52%,var(--s3) 100%) fixed;color:var(--ink);font:16px/1.55 "Space Grotesk",system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+.m{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11.5px;letter-spacing:.06em}
+a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#grid{position:fixed;inset:0;background-image:radial-gradient(var(--dot) 1px,transparent 1.4px);background-size:24px 24px;transition:opacity .4s;opacity:.6;pointer-events:none}
+body.held #grid{opacity:1.6}
+.hud{position:fixed;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;z-index:50;pointer-events:none}
+.hud>*{pointer-events:auto}
+#top{top:0}#bot{bottom:0;align-items:flex-end}
+.ico{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:8px;color:var(--ink)}
+.ico:hover{color:var(--ink);background:var(--hov)}
+.ico svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6}
+#brand{text-align:center;position:absolute;left:50%;transform:translateX(-50%);top:18px}
+#brand b{font-weight:600;font-size:19px;letter-spacing:-.01em}
+#brand sup{font-size:9px;margin-left:2px}
+#debug{color:var(--dim);text-align:right;margin-right:6px}
+.side{display:flex;align-items:center;gap:2px}
+#where{color:var(--dim);line-height:1.6}#where b{color:var(--ink);font-weight:500}
+#ed{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;text-align:center}
+#ed div:first-child{font-size:15px;font-weight:500}
+#ed div+div{color:var(--dim)}
+#avail{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500}
+#avail i{width:8px;height:8px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 0 var(--ink);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@media(max-width:760px){#debug,#ed{display:none}#where .long{display:none}#brand b{font-size:16px}}
+</style>
+
+<div id="grid"></div>
+
+<header class="hud" id="top">
+  <div class="side">
+    <a class="ico" href="https://www.linkedin.com/in/mads-frost-games/" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="13" height="13" rx="2"/><path d="M5 7v4.5M5 4.6v.1M8 11.5V7m0 2c0-1.4 1-2 2-2s1.5.7 1.5 2v2.5"/></svg></a>
+    <a class="ico" href="https://www.beastsandbandits.com/" target="_blank" rel="noopener" aria-label="Beasts and Bandits website"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 2v12M2 8h12"/><circle cx="8" cy="8" r="2.4"/></svg></a>
+    <a class="ico" href="https://madsfrostgamedesign.wordpress.com/wp-content/uploads/2026/03/cv-mads-frost-2026.pdf" target="_blank" rel="noopener" aria-label="CV, PDF"><svg viewBox="0 0 16 16"><path d="M4 1.5h5.5L12.5 4.5v10h-8.5z"/><path d="M9.5 1.5v3h3M6 8.5h4.5M6 11h4.5"/></svg></a>
+    <button class="ico" data-open="contact" aria-label="Contact"><svg viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5"/><path d="m2 4.5 6 4.5 6-4.5"/></svg></button>
+  </div>
+  <div id="brand"><b>Mads Frost</b><sup>®</sup></div>
+  <div class="side">
+    <div id="debug" class="m">x 0000 y 0000<br><span id="fps">60</span> fps</div>
+    <button class="ico" id="thm" aria-label="Switch light or dark"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11" /><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg></button>
+    <button class="ico" id="fs" aria-label="Full screen"><svg viewBox="0 0 16 16"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button>
+  </div>
+</header>
+
+<style>
+#stage{position:fixed;inset:0;touch-action:none}
+#orb{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:radial-gradient(circle at 42% 38%,#FFFDF0 0 18%,#FFE36B 40%,#FFB02E 72%,#F0661F 100%);box-shadow:0 0 18px 6px #FFE36B99,0 0 60px 18px #FF8A3A66;z-index:20;cursor:grab;transition:transform .2s,box-shadow .2s}
+#orb::before{content:"";position:absolute;inset:-16px;border-radius:50%;background:repeating-conic-gradient(#FFF3B0cc 0 4deg,transparent 4deg 30deg);-webkit-mask:radial-gradient(circle,transparent 0 46%,#000 47% 70%,transparent 72%);mask:radial-gradient(circle,transparent 0 46%,#000 47% 70%,transparent 72%);animation:spin 18s linear infinite;z-index:-1}
+@keyframes spin{to{transform:rotate(1turn)}}
+#orb.idle{animation:breathe 1.8s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.3)}}
+#orb.armed{transform:scale(1.35);box-shadow:0 0 26px 10px #FFE36Bcc,0 0 90px 30px #FF8A3A88}
+#orb.armed::before{animation-duration:4s}
+#orb.fly{transform:scale(1.15);box-shadow:0 0 34px 14px #FFF3B0,0 0 110px 40px #FF8A3Aaa;cursor:pointer}
+#hint{display:none;position:absolute;transform:translate(-50%,0);font-size:14px;color:var(--ink)!important;color:var(--dim);pointer-events:none;white-space:nowrap;transition:opacity .3s}
+.node{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;display:grid;place-items:center;z-index:10}
+.node i{width:12px;height:12px;border-radius:50%;background:var(--ink);transition:transform .2s,background .2s}
+.node.hot i,.node:hover i,.node:focus-visible i{transform:scale(1.9);background:var(--on);box-shadow:0 0 0 2px var(--ink)}
+.node.star i{width:16px;height:16px}
+.node span{position:absolute;left:50%;top:50%;white-space:nowrap;font:700 clamp(13px,1.5vw,17px)/1 "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;pointer-events:none}
+#ring{position:absolute;border:1.5px dashed var(--line);border-radius:50%;pointer-events:none;opacity:0;transition:opacity .3s}
+body.held #ring{opacity:1}
+#toast{position:absolute;transform:translate(-50%,-50%);font:700 13px "JetBrains Mono",monospace;color:var(--ink);pointer-events:none;opacity:0;z-index:30}
+#toast.go{animation:toast .9s ease-out}
+@keyframes toast{0%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-160%)}}
+</style>
+
+<style>
+.file{position:absolute;width:104px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px;border-radius:10px;z-index:5;touch-action:none;user-select:none}
+.file:hover,.file:focus-visible{background:var(--hov)}
+.file .g{width:44px;height:52px;border-radius:5px;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;font:600 9px "JetBrains Mono",monospace;color:var(--dim);position:relative;overflow:hidden}
+.file .g.hot{background:var(--ink);color:var(--on);border-color:transparent}
+.file .g.dir{width:54px;height:42px;border-radius:4px 4px 6px 6px}
+.file .g.dir::before{content:"";position:absolute;top:-1px;left:-1px;width:22px;height:8px;background:var(--line);border-radius:0 0 4px 0}
+.file b{font:500 11px/1.3 "JetBrains Mono",monospace;text-align:center;word-break:break-all}
+</style>
+
+<main id="stage" aria-label="Portfolio desktop">
+  <div id="ring"></div>
+  <div id="orb" class="idle" role="img" aria-label="Sun: hold and drag onto a node"></div>
+  <div id="hint" class="m">hold and drag</div>
+  <div id="toast"></div>
+  <div id="nodes"></div>
+  <div id="files"></div>
+</main>
+
+<style>
+.win{position:absolute;width:min(640px,calc(100vw - 24px));height:min(560px,calc(100vh - 140px));display:flex;flex-direction:column;background:var(--panel);border:1.5px solid var(--ink);border-radius:12px;box-shadow:0 30px 80px -20px #0009,0 2px 0 #ffffff08 inset;z-index:40;resize:both;overflow:hidden;min-width:300px;min-height:220px;animation:pop .22s ease-out}
+@keyframes pop{from{opacity:0;transform:scale(.96) translateY(8px)}}
+.win.wide{width:min(860px,calc(100vw - 24px))}
+.bar{display:flex;align-items:center;gap:10px;padding:0 6px 0 14px;height:42px;border-bottom:1.5px solid var(--ink);background:linear-gradient(90deg,var(--s1),var(--s2));color:var(--ink);cursor:grab;touch-action:none;flex:none}
+.bar .m{color:var(--ink);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar button{width:36px;height:32px;border-radius:7px;font:500 13px "JetBrains Mono",monospace;color:var(--ink)}
+.bar button:hover{background:var(--hov);color:var(--ink)}
+.body{overflow:auto;padding:22px 24px 28px;flex:1}
+.body h2{font-size:clamp(30px,4.2vw,46px);line-height:1.02;letter-spacing:-.025em;margin:0 0 10px;font-weight:700}
+.body h3{font-size:17px;margin:26px 0 8px;font-weight:600}
+.body p{margin:0 0 12px;max-width:62ch;color:var(--ink)}
+.lead{font-size:18px}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:18px 0 6px;padding:14px 0;border-block:1px solid var(--line)}
+.meta div span{display:block;color:var(--dim);font-size:12px}
+.meta div b{font-weight:500;font-size:14.5px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--hov)}
+.card span{display:block;color:var(--dim);font-size:12px}
+.card b{display:block;font-size:16px;margin:2px 0 4px}
+.card p{font-size:14px;margin:0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:14px}
+.stats div{background:var(--panel);padding:12px 14px}
+.stats b{display:block;font-size:30px;line-height:1;font-weight:700;letter-spacing:-.02em}
+.stats span{font-size:12.5px;color:var(--dim)}
+.tiles{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tiles span{border:1px solid var(--line);border-radius:6px;padding:7px 10px;font-size:13.5px}
+.tiles span.on{border-color:var(--ink);background:var(--ink);color:var(--on)}
+.tiles i{color:var(--dim);font-style:normal}
+.rows{display:flex;flex-direction:column;gap:2px;margin-top:8px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:11px 0;border-bottom:1px solid var(--line);text-decoration:none}
+.row b{font-weight:500}.row span{color:var(--dim);font-size:13.5px}.row small{grid-column:1/-1;color:var(--dim);font-size:14px}
+a.row:hover b{text-decoration:underline}
+.lad{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+.lad div{display:grid;grid-template-columns:minmax(120px,190px) 1fr;gap:12px;align-items:center;font-size:13.5px}
+.lad em{display:block;height:10px;border-radius:5px;background:var(--line);position:relative;font-style:normal}
+.lad em i{position:absolute;top:0;bottom:0;border-radius:5px;background:var(--ink)}
+.lad div.hi em i{background:linear-gradient(90deg,var(--s2),var(--s3))}
+.axis{display:flex;justify-content:space-between;color:var(--dim);margin-left:calc(min(190px,40%) + 12px)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{font-size:13px;padding:5px 10px;border-radius:99px;background:var(--hov)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:9px;border:1px solid var(--line);text-decoration:none;font-weight:500;font-size:14.5px}
+.btn.go{background:var(--ink);border-color:var(--ink);color:var(--on)}
+.btn:hover{border-color:var(--ink)}
+.folder{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px}
+.folder .file{position:static;width:auto}
+.note{font-size:12.5px;color:var(--dim)}
+@media(max-width:640px){.win,.win.wide{left:8px!important;right:8px;top:64px!important;width:auto;height:calc(100vh - 128px);resize:none}.lad div{grid-template-columns:1fr}.axis{margin-left:0}}
+</style>
+
+<div id="wins"></div>
+
+<footer class="hud" id="bot">
+  <div id="where" class="m"><span class="long">COPENHAGEN DK · 55.68°N 12.57°E · </span><span id="tz">UTC+1</span><br><b id="clock">—</b></div>
+  <div id="ed"><div>Portfolio — Build 26.12</div><div class="m">Game Designer / Director</div></div>
+  <div id="avail"><i></i>Open to Director &amp; Lead roles</div>
+</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const W={};
+
+/* ---------- window content ---------- */
+const bars=(rows,a,b)=>rows.map(r=>`<div class="${r.hi?'hi':''}"><span>${r.t}</span><em><i style="left:${(r.s-a)/(b-a)*100}%;width:${(r.e-r.s)/(b-a)*100}%"></i></em></div>`).join('');
+const cardList=a=>a.map(c=>`<div class="card"><span>${c[0]}</span><b>${c[1]}</b><p>${c[2]}</p></div>`).join('');
+const statList=a=>a.map(s=>`<div><b>${s[0]}</b><span>${s[1]}</span></div>`).join('');
+const rowList=a=>a.map(r=>`<${r.u?'a href="'+r.u+'" target="_blank" rel="noopener"':'div'} class="row"><b>${r.t}</b><span>${r.y}</span><small>${r.d}</small></${r.u?'a':'div'}>`).join('');
+const fileBtn=(id,label,cls,glyph)=>`<button class="file" data-open="${id}"><span class="g ${cls}">${glyph}</span><b>${label}</b></button>`;
+
+const C={
+work:{t:'~/work',w:0,h:`
+<h2>Work</h2>
+<p class="lead">Third-person action and co-op. Systems, combat, enemies, and the teams that build them.</p>
+<div class="folder" style="margin-top:18px">
+${fileBtn('bnb','beasts_and_bandits.exe','hot','EXE')}
+${fileBtn('otherskin','otherskin.mov','','MOV')}
+${fileBtn('archive','archive/','dir','')}
+${fileBtn('about','readme.txt','','TXT')}
+</div>`},
+
+bnb:{t:'beasts_and_bandits.exe — case study',w:1,h:`
+<h2>Beasts &amp; Bandits</h2>
+<p class="lead">A 1–4 player third-person co-op shooter on a dark fantasy frontier. Hired guns, scarce magic, and a gang that only survives by working together.</p>
+<div class="meta">
+<div><span>Role</span><b>Senior Game Designer</b></div>
+<div><span>Scope</span><b>All systems &amp; mechanics, vision, hiring</b></div>
+<div><span>Studio</span><b>Lucky Shot Games · Mood Visuals</b></div>
+<div><span>Engine · time</span><b>UE5 · ~1 year, ongoing</b></div>
+</div>
+<h3>The problem</h3>
+<p>Make four players need each other without breaking the solo game, and keep procedural missions feeling handmade across hundreds of runs.</p>
+<h3>Classes that change the world</h3>
+<p>Every class has signature objects in the level only they can use, so who joins the gang changes the route and the fight.</p>
+<div class="cards">${cardList([
+['The Orc','Door Breaker','Tears a metal door off its hinges and charges with it as a shield.'],
+['The Elf','Wild Growth','Wakes plants into turrets and area-control hazards.'],
+['The Human','Shadow Lasso','Swings across gaps on a lasso of shadow.'],
+['The Dwarf','Cannonball','Fires himself from a cannon into a ground slam.']])}</div>
+<p style="margin-top:12px">Whole-gang beats tested well: escorting a wagon under fire, and passing an exploding hot-potato skull before it blows.</p>
+<h3>Missions from handmade tiles</h3>
+<div class="tiles"><span>Traversal S·M·L</span><i>→</i><span>Event</span><i>→</i><span>Landmark</span><i>→</i><span>Combat</span><i>→</i><span class="on">Objective</span></div>
+<p style="margin-top:12px">Level recipes string handmade tiles into 5–30 minute missions. An object manager reads which classes joined and places their synergy objects at candidate points, with spacing rules. Target: about 20 hours before a player recognises a tile.</p>
+<h3>What playtests taught us</h3>
+<p>Puzzles and combat fought for attention. Moving puzzles onto quiet event tiles with no enemies made both land, and turned those tiles into breathers that pay out magic or rare blueprints.</p>
+<h3>Direction</h3>
+<p>Set and held the pillars (teamwork is key, magic is scarce), hired the design team, and kept every department building the same game.</p>
+<div class="btns"><a class="btn go" href="https://www.beastsandbandits.com/" target="_blank" rel="noopener">beastsandbandits.com ↗</a><button class="btn" data-open="otherskin">Next: Otherskin</button></div>`},
+
+otherskin:{t:'otherskin.mov — 2018–2025',w:1,h:`
+<h2>Otherskin</h2>
+<p class="lead">Transformative third-person action shooter: absorb organic abilities, evolve combat and movement. Game Atelier, Paris. Unreal Engine 5, PC &amp; console.</p>
+<h3>Seven years, four roles</h3>
+<div class="lad">${bars([
+{t:'Game Designer',s:2018,e:2019.9},
+{t:'Lead Game Designer',s:2020,e:2025},
+{t:'Assistant Creative Director',s:2021,e:2023},
+{t:'Creative Director & Producer Support',s:2023,e:2025,hi:1}],2018,2025)}</div>
+<div class="axis m"><span>2018</span><span>2021</span><span>2025</span></div>
+<h3>Designed and shipped into the build</h3>
+<div class="stats">${statList([['12','movement & puzzle abilities'],['35','weapon & melee upgrades'],['30','enemies with unique behaviours'],['5','boss encounters led'],['15','levels shaped'],['19','gameplay bricks'],['5','shooter weapons'],['2000+','bugs squashed with QA']])}</div>
+<h3>How I found the fun: action blocks</h3>
+<p>Short, designer-built five-minute levels around one gameplay verb. Research, paper, define the verb, review as a design team, build the block, test inside and out, evaluate with every department, then scrap or ship and iterate.</p>
+<p>Also: melee combos with juggles and finishers, co-development of the animation system for the hero and 12 enemies, Blueprint support for the team, and managing game and level designers.</p>
+<div class="btns"><a class="btn go" href="https://store.steampowered.com/app/1622630/Otherskin/" target="_blank" rel="noopener">Steam page ↗</a><a class="btn" href="https://www.youtube.com/playlist?list=PLaJ74u62T0mvprxWYNhTOB3qGkGoNax__" target="_blank" rel="noopener">Morph prototypes ↗</a><a class="btn" href="https://madsfrostgamedesign.wordpress.com/2025/09/23/otherskin-3rd-person-action-adventure-shooter/" target="_blank" rel="noopener">Full write-up ↗</a></div>`},
+
+archive:{t:'~/archive',w:0,h:`
+<h2>Archive</h2>
+<div class="rows">${rowList([
+{t:'NDA action project',y:'2024–25',d:'Lead Game Designer & Technical Gameplay Designer. Core combat, prototyping, Blueprint support.',u:'https://madsfrostgamedesign.wordpress.com/2021/06/29/nda-enclosed-project/'},
+{t:'Monster Boy and the Cursed Kingdom',y:'2019',d:'Game & Level Designer, Game Atelier. Stadia-specific gameplay and interface for cloud play.',u:'https://madsfrostgamedesign.wordpress.com/2025/09/04/monster-boy-and-the-cursed-kingdom-2019/'},
+{t:'The Counting Adventures of Hugo',y:'2018',d:'Lead Game Designer. A no-fail discovery loop for four-year-olds, shaped by playtests with kids.',u:'https://madsfrostgamedesign.wordpress.com/2025/07/22/2018-the-counting-adventures-of-hugo/'},
+{t:'Mýr',y:'2017',d:'Lead Game Designer, DADIU. Stone Age narrative on two verbs, press and swipe; doing nothing still tells a story.',u:'https://madsfrostgamedesign.wordpress.com/2018/04/20/myr-an-interactive-experience-of-scandinavia-in-the-stone-age/'},
+{t:'Ghost in the Shelves',y:'2017',d:'Nordic Game Jam. Asymmetric local VR: one player haunts, one hunts, then swap.',u:'https://madsfrostgamedesign.wordpress.com/2025/07/22/2017-nordic-game-jam-ghost-in-the-shelves/'}])}</div>`},
+
+about:{t:'readme.txt',w:0,h:`
+<h2>Mads Frost</h2>
+<p class="lead">Game designer and director. Ten-plus years leading people, seven-plus building mechanics hands-on in Unreal. I turn ideas into playable features and bring clarity to complex systems.</p>
+<div class="rows">${rowList([
+{t:'Senior Game Designer · Mood Visuals, Copenhagen',y:'2026–now',d:'Concept, prototyping, pitching and running a vertical slice: Beasts & Bandits.'},
+{t:'Creative Director & Producer Support · Otherskin',y:'2023–25',d:'Creative vision and workflow across all departments; helped leads clear bottlenecks.'},
+{t:'Assistant Creative Director · Otherskin',y:'2021–23',d:'Kept gameplay, art, animation, VFX, SFX and environments coherent.'},
+{t:'Lead Game Designer · Otherskin, Game Atelier, Paris',y:'2020–25',d:'Technical and functional lead: abilities, enemies, weapons, levels, team.'},
+{t:'Game Designer · Otherskin pre-production',y:'2018–19',d:'Concepts, paper design and prototypes in Unity and UE4.'},
+{t:'Manager of Artist Care · Roskilde Festival',y:'2016–18',d:'Ran a team of hosts in the arts department.'}])}</div>
+<h3>Education</h3>
+<p>Cand.IT in Games, IT University of Copenhagen (2016–18) · BA Interaction Design, ITU (2013–16) · Leadership diploma</p>
+<h3>Skills</h3>
+<div class="chips">${['Gameplay mechanics','Combat & enemy design','Systems','Prototyping','3D game & level design','Unreal Engine 5','Blueprints','C#','Creative direction','Facilitation & workshops','Management'].map(s=>`<span>${s}</span>`).join('')}</div>
+<h3>Tools &amp; languages</h3>
+<p>UE5, Unity, Blender, Photoshop, Miro, Hack'n'Plan, ClickUp. Danish (native), English (fluent), French (B1).</p>`},
+
+contact:{t:'contact.cfg',w:0,h:`
+<h2>Let's build something.</h2>
+<p class="lead">Open to Game Director, Design Director and Lead Designer roles. Based in Copenhagen.</p>
+<div class="rows">
+<div class="row"><b>Email</b><span>madsof4@hotmail.com</span></div>
+<a class="row" href="https://www.linkedin.com/in/mads-frost-games/" target="_blank" rel="noopener"><b>LinkedIn</b><span>/in/mads-frost-games ↗</span></a>
+<a class="row" href="https://madsfrostgamedesign.wordpress.com/wp-content/uploads/2026/03/cv-mads-frost-2026.pdf" target="_blank" rel="noopener"><b>CV</b><span>2026 · PDF ↗</span></a>
+</div>
+<div class="btns"><button class="btn go" id="copy">Copy email</button><a class="btn" href="mailto:madsof4@hotmail.com">Open mail app</a></div>`}
+};
+
+const blip=()=>{};
+$('#thm').onclick=()=>{const r=document.documentElement,dark=matchMedia('(prefers-color-scheme: dark)').matches;const cur=r.dataset.theme||(dark?'dark':'light');r.dataset.theme=cur==='dark'?'light':'dark';blip(440)};
+$('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+
+/* ---------- windows ---------- */
+let z=40,cascade=0;
+function openWin(id){
+  const c=C[id];if(!c)return;
+  if(W[id]){W[id].style.zIndex=++z;return}
+  const w=document.createElement('section');
+  w.className='win'+(c.w?' wide':'');w.setAttribute('role','dialog');w.setAttribute('aria-label',c.t);
+  w.innerHTML=`<div class="bar"><span class="m">${c.t}</span><button aria-label="Close">[ x ]</button></div><div class="body">${c.h}</div>`;
+  const vw=innerWidth,vh=innerHeight,ww=Math.min(c.w?860:640,vw-24);
+  w.style.left=Math.max(12,(vw-ww)/2+cascade*28-40)+'px';
+  w.style.top=Math.max(64,vh*.1+cascade*28)+'px';
+  cascade=(cascade+1)%5;w.style.zIndex=++z;
+  $('#wins').appendChild(w);W[id]=w;
+  w.querySelector('.bar button').onclick=()=>{w.remove();delete W[id];blip(300)};
+  w.addEventListener('pointerdown',()=>w.style.zIndex=++z);
+  drag(w.querySelector('.bar'),w);
+  const cp=w.querySelector('#copy');
+  if(cp)cp.onclick=()=>{navigator.clipboard?.writeText('madsof4@hotmail.com').then(()=>cp.textContent='Copied',()=>cp.textContent='Select it above to copy')};
+  w.querySelector('.bar button').focus({preventScroll:true});
+  blip(620);
+}
+function drag(handle,el){
+  handle.addEventListener('pointerdown',e=>{
+    if(e.target.closest('button')||innerWidth<=640)return;
+    const sx=e.clientX-el.offsetLeft,sy=e.clientY-el.offsetTop;handle.setPointerCapture(e.pointerId);
+    const mv=ev=>{el.style.left=Math.min(innerWidth-80,Math.max(-el.offsetWidth+80,ev.clientX-sx))+'px';el.style.top=Math.min(innerHeight-50,Math.max(56,ev.clientY-sy))+'px'};
+    const up=()=>{handle.removeEventListener('pointermove',mv);handle.removeEventListener('pointerup',up)};
+    handle.addEventListener('pointermove',mv);handle.addEventListener('pointerup',up);
+  });
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b&&!b.classList.contains('file'))openWin(b.dataset.open)});
+addEventListener('keydown',e=>{if(e.key==='Escape'){const top=Object.entries(W).sort((a,b)=>b[1].style.zIndex-a[1].style.zIndex)[0];if(top){top[1].remove();delete W[top[0]]}}});
+
+/* ---------- desktop files ---------- */
+const FILES=[['bnb','beasts_and_bandits.exe','hot','EXE'],['otherskin','otherskin.mov','','MOV'],['about','readme.txt','','TXT'],['archive','archive/','dir',''],['contact','contact.cfg','','CFG']];
+$('#files').innerHTML=FILES.map(f=>fileBtn(...f)).join('');
+function placeFiles(){
+  const mob=innerWidth<760;
+  document.querySelectorAll('#files .file').forEach((el,i)=>{
+    if(el.dataset.moved)return;
+    if(mob){el.style.left=(8+i*(Math.min(104,(innerWidth-16)/5)))+'px';el.style.top='70px';el.style.width=Math.min(104,(innerWidth-16)/5)+'px'}
+    else{el.style.left=(i<3?90+i*112:90+(i-3)*112)+'px';el.style.top=(i<3?140:268)+'px';el.style.width=''}
+  });
+}
+document.querySelectorAll('.file').forEach(el=>{
+  let sx,sy,ox,oy,moved=false;
+  el.addEventListener('pointerdown',e=>{if(el.closest('.folder'))return;sx=e.clientX;sy=e.clientY;ox=el.offsetLeft;oy=el.offsetTop;moved=false;el.setPointerCapture(e.pointerId)});
+  el.addEventListener('pointermove',e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.hypot(dx,dy)>5)moved=true;if(moved){el.style.left=ox+dx+'px';el.style.top=oy+dy+'px';el.dataset.moved=1}});
+  el.addEventListener('pointerup',()=>{sx=null});
+  el.addEventListener('click',()=>{if(!moved)openWin(el.dataset.open);moved=false});
+});
+document.addEventListener('click',e=>{const f=e.target.closest('.folder .file');if(f)openWin(f.dataset.open)});
+
+/* ---------- dial ---------- */
+const NODES=[{id:'work',l:'Work'},{id:'bnb',l:'Beasts & Bandits',star:1},{id:'about',l:'About'},{id:'contact',l:'Contact'},{id:'archive',l:'Archive'}];
+$('#nodes').innerHTML=NODES.map(n=>`<button class="node${n.star?' star':''}" data-id="${n.id}" aria-label="Open ${n.l}"><i></i><span>${n.l}</span></button>`).join('');
+const nEls=[...document.querySelectorAll('.node')];
+nEls.forEach(b=>b.onclick=()=>openWin(b.dataset.id));
+const orb=$('#orb'),hint=$('#hint'),ring=$('#ring'),toast=$('#toast');
+let cx,cy,R,rot=-Math.PI/2,ox=0,oy=0,vx=0,vy=0,state='home',held=false,armT=0,last=[],flyT=0,caught=0,dropped=0,streak=0,best=0,hotNode=null;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function layout(){cx=innerWidth/2;cy=innerHeight/2+(innerWidth<760?40:0);R=Math.max(105,Math.min(190,Math.min(innerWidth,innerHeight)*.2));
+  ring.style.cssText+=`;left:${cx-R}px;top:${cy-R}px;width:${R*2}px;height:${R*2}px`;placeFiles()}
+layout();addEventListener('resize',layout);
+const npos=i=>{const a=rot+i*Math.PI*2/NODES.length;return[cx+Math.cos(a)*R,cy+Math.sin(a)*R,a]};
+
+function pop(txt,x,y){toast.textContent=txt;toast.style.left=x+'px';toast.style.top=y+'px';toast.classList.remove('go');void toast.offsetWidth;toast.classList.add('go')}
+
+orb.addEventListener('pointerdown',e=>{
+  e.preventDefault();orb.setPointerCapture(e.pointerId);orb.classList.remove('idle');
+  if(state==='fly'){caught++;streak++;best=Math.max(best,streak);pop(streak>2?`PERFECT ×${streak}`:'CAUGHT',cx+ox,cy+oy-20);blip(880,.12);state='return';return}
+  held=true;armT=performance.now();state='held';last=[[e.clientX,e.clientY,armT]];document.body.classList.add('held');hint.textContent='hold to select';
+});
+orb.addEventListener('pointermove',e=>{
+  if(!held)return;const t=performance.now();
+  if(t-armT>180)orb.classList.add('armed');
+  ox=e.clientX-cx;oy=e.clientY-cy;const d=Math.hypot(ox,oy),max=R*1.6;if(d>max){ox*=max/d;oy*=max/d}
+  last.push([e.clientX,e.clientY,t]);if(last.length>6)last.shift();
+  hotNode=null;nEls.forEach((b,i)=>{const[x,y]=npos(i);const on=Math.hypot(cx+ox-x,cy+oy-y)<40;b.classList.toggle('hot',on);if(on)hotNode=b});
+});
+orb.addEventListener('pointerup',e=>{
+  if(!held)return;held=false;orb.classList.remove('armed');document.body.classList.remove('held');hint.textContent='hold and drag';
+  nEls.forEach(b=>b.classList.remove('hot'));
+  if(hotNode){openWin(hotNode.dataset.id);hotNode=null;state='return';return}
+  const a=last[0],b=last[last.length-1],dt=Math.max(16,b[2]-a[2]);
+  vx=(b[0]-a[0])/dt*16;vy=(b[1]-a[1])/dt*16;
+  if(!reduce&&Math.hypot(vx,vy)>9){state='fly';flyT=performance.now();orb.classList.add('fly');blip(400,.05);hint.textContent='catch it!'}
+  else{state='return';if(Math.hypot(ox,oy)<6){pop('drag me onto a node',cx,cy-30)}}
+});
+
+let lt=performance.now(),fpsA=60,mx=0,my=0;
+addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY});
+function tick(t){
+  const dt=Math.min(50,t-lt);lt=t;fpsA=fpsA*.95+(1000/Math.max(dt,1))*.05;
+  if(!reduce&&!held)rot+=dt*.00012;
+  nEls.forEach((b,i)=>{const[x,y,a]=npos(i);b.style.left=x+'px';b.style.top=y+'px';
+    const s=b.querySelector('span'),deg=a*180/Math.PI,flip=Math.cos(a)<0;
+    s.style.transform=`rotate(${deg+(flip?180:0)}deg) translate(${flip?'-100%':'0'},-50%) translateX(${flip?-24:24}px)`;
+    s.style.transformOrigin='0 50%';if(flip){s.style.transformOrigin='0 50%'}});
+  if(state==='fly'){
+    const age=t-flyT;ox+=vx*dt/16;oy+=vy*dt/16;vx*=.985;vy*=.985;
+    const L=-cx+16,Rt=innerWidth-cx-16,T=-cy+70,B=innerHeight-cy-70;
+    if(ox<L||ox>Rt){vx*=-.8;ox=Math.max(L,Math.min(Rt,ox));blip(240,.04)}
+    if(oy<T||oy>B){vy*=-.8;oy=Math.max(T,Math.min(B,oy));blip(240,.04)}
+    if(age>700){vx+=-ox*.0016*dt;vy+=-oy*.0016*dt;vx*=.97;vy*=.97}
+    if(age>900&&Math.hypot(ox,oy)<14){dropped++;streak=0;pop('DROPPED',cx,cy-26);blip(180,.15);state='return'}
+  }else if(state==='return'){ox*=.8;oy*=.8;if(Math.hypot(ox,oy)<.5){ox=oy=0;state='home'}}
+  if(state!=='fly'){orb.classList.remove('fly');if(!held&&state==='home')hint.textContent='hold and drag'}
+  orb.style.left=cx+ox+'px';orb.style.top=cy+oy+'px';
+  hint.style.left=cx+'px';hint.style.top=cy+38+'px';hint.style.opacity=state==='home'||held?1:.0;
+  $('#debug').firstChild.textContent=`x ${String(Math.round(mx)).padStart(4,'0')} y ${String(Math.round(my)).padStart(4,'0')}`;
+  $('#fps').textContent=Math.round(fpsA);
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+/* ---------- clock ---------- */
+const fmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Copenhagen',weekday:'short',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+const clk=()=>{const p=Object.fromEntries(fmt.formatToParts(new Date()).map(x=>[x.type,x.value]));$('#clock').textContent=`${p.weekday} ${p.day} ${p.month} ${p.year} · ${p.hour}:${p.minute}:${p.second}`.toUpperCase()};
+clk();setInterval(clk,1000);
+try{const off=-new Date().getTimezoneOffset();}catch(e){}
+const tzp=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Copenhagen',timeZoneName:'shortOffset'}).formatToParts(new Date()).find(x=>x.type==='timeZoneName');
+if(tzp)$('#tz').textContent=tzp.value.replace('GMT','UTC');
+}
+</script>
+</body>
+</html>
