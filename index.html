@@ -77,7 +77,7 @@ body.held #grid{opacity:1.6}
 @keyframes blink{0%,100%{opacity:.55;filter:brightness(.9)}50%{opacity:1;filter:brightness(1.35);box-shadow:0 0 34px 14px #FFE36Bcc,0 0 120px 40px #FF8A3A99}}
 #orb.armed{transform:scale(1.35);box-shadow:0 0 26px 10px #FFE36Bcc,0 0 90px 30px #FF8A3A88}
 #orb.armed .rays{animation-duration:4s}
-#orb.fly{transform:scale(1.15);box-shadow:0 0 34px 14px #FFF3B0,0 0 110px 40px #FF8A3Aaa;cursor:pointer}
+#orb.fly{transform:scale(1.15);box-shadow:0 0 34px 14px #FFF3B0,0 0 110px 40px #FF8A3Aaa;cursor:default}
 #hint{display:none;position:absolute;transform:translate(-50%,0);font-size:14px;color:var(--ink)!important;color:var(--dim);pointer-events:none;white-space:nowrap;transition:opacity .3s}
 .node{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;display:grid;place-items:center;z-index:10}
 .node i{width:12px;height:12px;border-radius:50%;background:var(--ink);transition:transform .2s,background .2s}
@@ -353,7 +353,7 @@ function pop(txt,x,y){toast.textContent=txt;toast.style.left=x+'px';toast.style.
 
 orb.addEventListener('pointerdown',e=>{
   e.preventDefault();orb.setPointerCapture(e.pointerId);orb.classList.remove('idle');lastTouch=performance.now();
-  if(state==='fly'){if(flightBounces>0)catchSun();return}
+  if(state==='fly')return;
   held=true;armT=performance.now();state='held';last=[[e.clientX,e.clientY,armT]];document.body.classList.add('held');hint.textContent='hold to select';
 });
 orb.addEventListener('pointermove',e=>{
@@ -391,7 +391,7 @@ function tick(t){
     if(ox<L||ox>Rt){vx*=-.8;ox=Math.max(L,Math.min(Rt,ox));bounce()}
     if(oy<T||oy>B){vy*=-.8;oy=Math.max(T,Math.min(B,oy));bounce()}
     if(age>700){vx+=-ox*.0016*dt;vy+=-oy*.0016*dt;vx*=.97;vy*=.97}
-    if(state==='fly'&&age>900&&Math.hypot(ox,oy)<14){dropped++;streak=0;pop('DROPPED',cx,cy-26);blip(180,.15);state='return'}
+    if(state==='fly'&&age>900&&Math.hypot(ox,oy)<14){state='return'}
   }else if(state==='return'){ox*=.8;oy*=.8;if(Math.hypot(ox,oy)<.5){ox=oy=0;state='home'}}
   if((state==='home'||state==='parked')&&!held&&t-lastTouch>5000&&!orb.classList.contains('idle'))orb.classList.add('idle');
   if(state!=='fly'){orb.classList.remove('fly');if(!held&&state==='home')hint.textContent='hold and drag'}
