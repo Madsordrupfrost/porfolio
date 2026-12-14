@@ -85,7 +85,7 @@ body.held #grid{opacity:1.6}
 .node:hover i,.node:focus-visible i{transform:scale(1.9);background:var(--on);box-shadow:0 0 0 2px var(--ink)}
 .node.hot i{transform:scale(4);background:var(--ink);box-shadow:0 0 0 1px var(--on),0 0 18px 4px #FFE36B99}
 .node.star i{width:16px;height:16px}
-.node span{position:absolute;left:50%;top:50%;white-space:nowrap;font:700 clamp(13px,1.5vw,17px)/1 "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;pointer-events:auto;cursor:pointer;padding:10px 6px}
+.node span{position:absolute;left:50%;top:50%;white-space:nowrap;font:700 clamp(13px,1.5vw,17px)/1 "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;pointer-events:auto;cursor:pointer;padding:10px 6px;transform-origin:0 0;transition:opacity .22s}
 .node:hover span,.node.hot span{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
 #ring{position:absolute;border:1.5px dashed var(--line);border-radius:50%;pointer-events:none;opacity:0;transition:opacity .3s}
 body.held #ring{opacity:1}
@@ -351,6 +351,7 @@ document.addEventListener('click',e=>{const f=e.target.closest('.folder .file');
 const NODES=[{id:'work',l:'Work'},{id:'bnb',l:'Beasts & Bandits',star:1},{id:'about',l:'About'},{id:'contact',l:'Contact'},{id:'archive',l:'Archive'}];
 $('#nodes').innerHTML=NODES.map(n=>`<button class="node${n.star?' star':''}" data-id="${n.id}" aria-label="Open ${n.l}"><i></i><span>${n.l}</span></button>`).join('');
 const nEls=[...document.querySelectorAll('.node')];
+const LAB=nEls.map(()=>({flip:null,fading:false}));
 nEls.forEach(b=>b.onclick=()=>openWin(b.dataset.id));
 const orb=$('#orb'),hint=$('#hint'),ring=$('#ring'),toast=$('#toast');
 let cx,cy,R,rot=-Math.PI/2,ox=0,oy=0,vx=0,vy=0,state='home',held=false,armT=0,last=[],flyT=0,hotNode=null;
@@ -397,9 +398,11 @@ function tick(t){
   const dt=Math.min(50,t-lt);lt=t;fpsA=fpsA*.95+(1000/Math.max(dt,1))*.05;
   if(!reduce&&!held)rot+=dt*.00012;
   nEls.forEach((b,i)=>{const[x,y,a]=npos(i);b.style.left=x+'px';b.style.top=y+'px';
-    const s=b.querySelector('span'),deg=a*180/Math.PI,flip=Math.cos(a)<0;
-    s.style.transform=`rotate(${deg+(flip?180:0)}deg) translate(${flip?'-100%':'0'},-50%) translateX(${flip?-18:18}px)`;
-    s.style.transformOrigin='0 50%';if(flip){s.style.transformOrigin='0 50%'}});
+    const s=b.querySelector('span'),deg=a*180/Math.PI,want=Math.cos(a)<0,L=LAB[i];
+    if(L.flip===null)L.flip=want;
+    if(want!==L.flip&&!L.fading){L.fading=true;s.style.opacity=0;setTimeout(()=>{L.flip=want;L.fading=false;s.style.opacity=1},220)}
+    const f=L.flip;
+    s.style.transform=f?`rotate(${deg+180}deg) translate(calc(-100% - 18px),-50%)`:`rotate(${deg}deg) translate(18px,-50%)`;});
   if(!cl.on&&t>cl.next)spawnCloud(t);
   if(cl.on){cl.x+=cl.vx*dt;if(t>cl.end||cl.x<60||cl.x>innerWidth-60)hideCloud(t);cl.el.style.left=cl.x+'px';cl.el.style.top=cl.y+'px'}
   if(state==='fly'&&cl.on&&Math.abs(cx+ox-cl.x)<88&&Math.abs(cy+oy-cl.y)<50){popCloud(t)}
