@@ -399,7 +399,7 @@ function tick(t){
     s.style.transformOrigin='0 50%';if(flip){s.style.transformOrigin='0 50%'}});
   if(!cl.on&&t>cl.next)spawnCloud(t);
   if(cl.on){cl.x+=cl.vx*dt;if(t>cl.end||cl.x<60||cl.x>innerWidth-60)hideCloud(t);cl.el.style.left=cl.x+'px';cl.el.style.top=cl.y+'px'}
-  if(state==='fly'&&cl.on&&Math.abs(cx+ox-cl.x)<62&&Math.abs(cy+oy-cl.y)<30){popCloud(t)}
+  if(state==='fly'&&cl.on&&Math.abs(cx+ox-cl.x)<88&&Math.abs(cy+oy-cl.y)<50){popCloud(t)}
   if(state==='fly'){
     const age=t-flyT;ox+=vx*dt/16;oy+=vy*dt/16;vx*=.985;vy*=.985;
     const L=-cx+16,Rt=innerWidth-cx-16,T=-cy+70,B=innerHeight-cy-70;
