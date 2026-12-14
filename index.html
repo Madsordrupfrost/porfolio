@@ -64,7 +64,7 @@ body.held #grid{opacity:1.6}
 
 <style>
 #stage{position:fixed;inset:0;touch-action:none}
-#orb{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:radial-gradient(circle at 42% 38%,#FFFDF0 0 18%,#FFE36B 40%,#FFB02E 72%,#F0661F 100%);box-shadow:0 0 18px 6px #FFE36B99,0 0 60px 18px #FF8A3A66;z-index:20;cursor:grab;transition:transform .2s,box-shadow .2s}
+#orb{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:3px solid #110703;background:radial-gradient(circle at 42% 38%,#FFFDF0 0 18%,#FFE36B 40%,#FFB02E 72%,#F0661F 100%);box-shadow:0 0 18px 6px #FFE36B99,0 0 60px 18px #FF8A3A66;z-index:20;cursor:grab;transition:transform .2s,box-shadow .2s}
 #orb::before{content:"";position:absolute;inset:-16px;border-radius:50%;background:repeating-conic-gradient(#FFF3B0cc 0 4deg,transparent 4deg 30deg);-webkit-mask:radial-gradient(circle,transparent 0 46%,#000 47% 70%,transparent 72%);mask:radial-gradient(circle,transparent 0 46%,#000 47% 70%,transparent 72%);animation:spin 18s linear infinite;z-index:-1}
 @keyframes spin{to{transform:rotate(1turn)}}
 #orb.idle{animation:breathe 2.6s ease-in-out infinite,blink 2.6s ease-in-out infinite}
