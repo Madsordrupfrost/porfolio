@@ -85,7 +85,7 @@ body.held #grid{opacity:1.6}
 .node:hover i,.node:focus-visible i{transform:scale(1.9);background:var(--on);box-shadow:0 0 0 2px var(--ink)}
 .node.hot i{transform:scale(4);background:var(--ink);box-shadow:0 0 0 1px var(--on),0 0 18px 4px #FFE36B99}
 .node.star i{width:16px;height:16px}
-.node span{position:absolute;left:50%;top:50%;white-space:nowrap;font:700 clamp(13px,1.5vw,17px)/1 "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;pointer-events:auto;cursor:pointer;padding:10px 6px;margin:-10px -6px}
+.node span{position:absolute;left:50%;top:50%;white-space:nowrap;font:700 clamp(13px,1.5vw,17px)/1 "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;pointer-events:auto;cursor:pointer;padding:10px 6px}
 .node:hover span,.node.hot span{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
 #ring{position:absolute;border:1.5px dashed var(--line);border-radius:50%;pointer-events:none;opacity:0;transition:opacity .3s}
 body.held #ring{opacity:1}
@@ -398,7 +398,7 @@ function tick(t){
   if(!reduce&&!held)rot+=dt*.00012;
   nEls.forEach((b,i)=>{const[x,y,a]=npos(i);b.style.left=x+'px';b.style.top=y+'px';
     const s=b.querySelector('span'),deg=a*180/Math.PI,flip=Math.cos(a)<0;
-    s.style.transform=`rotate(${deg+(flip?180:0)}deg) translate(${flip?'-100%':'0'},-50%) translateX(${flip?-24:24}px)`;
+    s.style.transform=`rotate(${deg+(flip?180:0)}deg) translate(${flip?'-100%':'0'},-50%) translateX(${flip?-18:18}px)`;
     s.style.transformOrigin='0 50%';if(flip){s.style.transformOrigin='0 50%'}});
   if(!cl.on&&t>cl.next)spawnCloud(t);
   if(cl.on){cl.x+=cl.vx*dt;if(t>cl.end||cl.x<60||cl.x>innerWidth-60)hideCloud(t);cl.el.style.left=cl.x+'px';cl.el.style.top=cl.y+'px'}
