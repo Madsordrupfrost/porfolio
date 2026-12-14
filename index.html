@@ -387,7 +387,6 @@ function tick(t){
     s.style.transformOrigin='0 50%';if(flip){s.style.transformOrigin='0 50%'}});
   if(state==='fly'){
     const age=t-flyT;ox+=vx*dt/16;oy+=vy*dt/16;vx*=.985;vy*=.985;
-    {const hd=Math.hypot(mx-(cx+ox),my-(cy+oy));if(hd>CATCH_R)catchArmed=true;else if(catchArmed&&flightBounces>0)catchSun()}
     const L=-cx+16,Rt=innerWidth-cx-16,T=-cy+70,B=innerHeight-cy-70;
     if(ox<L||ox>Rt){vx*=-.8;ox=Math.max(L,Math.min(Rt,ox));bounce()}
     if(oy<T||oy>B){vy*=-.8;oy=Math.max(T,Math.min(B,oy));bounce()}
