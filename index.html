@@ -369,11 +369,11 @@ orb.addEventListener('pointerup',e=>{
   if(hotNode){openWin(hotNode.dataset.id);hotNode=null;state='return';return}
   const a=last[0],b=last[last.length-1],dt=Math.max(16,b[2]-a[2]);
   vx=(b[0]-a[0])/dt*16;vy=(b[1]-a[1])/dt*16;
-  if(!reduce&&Math.hypot(vx,vy)>9){state='fly';flyT=performance.now();orb.classList.add('fly');blip(400,.05);hint.textContent='catch it!'}
+  if(!reduce&&Math.hypot(vx,vy)>9){state='fly';flyT=performance.now();catchArmed=false;orb.classList.add('fly');blip(400,.05);hint.textContent='catch it!'}
   else{const d=Math.hypot(ox,oy);if(d<30){state='return';if(d<6)pop('drag me onto a node',cx,cy-30)}else{state='parked';lastTouch=performance.now()}}
 });
 
-let bounces=0,lastTouch=0;
+let bounces=0,lastTouch=0,catchArmed=false;const CATCH_R=110;
 function catchSun(){caught++;streak++;best=Math.max(best,streak);pop(streak>2?`PERFECT ×${streak}`:'CAUGHT',cx+ox,cy+oy-20);blip(880,.12);state='parked';vx=vy=0;orb.classList.remove('fly');lastTouch=performance.now()}const bnEl=$('#bn'),bxEl=$('#bounces');
 function bounce(){bounces++;bnEl.textContent=bounces;bnEl.classList.remove('hit');void bnEl.offsetWidth;bnEl.classList.add('hit');setTimeout(()=>bnEl.classList.remove('hit'),150);blip(240,.04)}
 let lt=performance.now(),fpsA=60,mx=0,my=0;
@@ -387,7 +387,7 @@ function tick(t){
     s.style.transformOrigin='0 50%';if(flip){s.style.transformOrigin='0 50%'}});
   if(state==='fly'){
     const age=t-flyT;ox+=vx*dt/16;oy+=vy*dt/16;vx*=.985;vy*=.985;
-    if(age>250&&Math.hypot(mx-(cx+ox),my-(cy+oy))<32){catchSun()}
+    {const hd=Math.hypot(mx-(cx+ox),my-(cy+oy));if(hd>CATCH_R)catchArmed=true;else if(catchArmed)catchSun()}
     const L=-cx+16,Rt=innerWidth-cx-16,T=-cy+70,B=innerHeight-cy-70;
     if(ox<L||ox>Rt){vx*=-.8;ox=Math.max(L,Math.min(Rt,ox));bounce()}
     if(oy<T||oy>B){vy*=-.8;oy=Math.max(T,Math.min(B,oy));bounce()}
