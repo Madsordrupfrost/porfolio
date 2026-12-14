@@ -359,7 +359,7 @@ orb.addEventListener('pointerdown',e=>{
 orb.addEventListener('pointermove',e=>{
   if(!held)return;const t=performance.now();
   if(t-armT>180)orb.classList.add('armed');
-  ox=e.clientX-cx;oy=e.clientY-cy;const d=Math.hypot(ox,oy),max=R*1.6;if(d>max){ox*=max/d;oy*=max/d}
+  ox=e.clientX-cx;oy=e.clientY-cy;ox=Math.max(-cx+16,Math.min(innerWidth-cx-16,ox));oy=Math.max(-cy+70,Math.min(innerHeight-cy-70,oy));
   last.push([e.clientX,e.clientY,t]);if(last.length>6)last.shift();
   hotNode=null;nEls.forEach((b,i)=>{const[x,y]=npos(i);const on=Math.hypot(cx+ox-x,cy+oy-y)<40;b.classList.toggle('hot',on);if(on)hotNode=b});
 });
@@ -374,7 +374,7 @@ orb.addEventListener('pointerup',e=>{
 });
 
 let bounces=0,lastTouch=0;
-function catchSun(){caught++;streak++;best=Math.max(best,streak);pop(streak>2?`PERFECT ×${streak}`:'CAUGHT',cx+ox,cy+oy-20);blip(880,.12);state='return';lastTouch=performance.now()}const bnEl=$('#bn'),bxEl=$('#bounces');
+function catchSun(){caught++;streak++;best=Math.max(best,streak);pop(streak>2?`PERFECT ×${streak}`:'CAUGHT',cx+ox,cy+oy-20);blip(880,.12);state='parked';vx=vy=0;orb.classList.remove('fly');lastTouch=performance.now()}const bnEl=$('#bn'),bxEl=$('#bounces');
 function bounce(){bounces++;bnEl.textContent=bounces;bnEl.classList.remove('hit');void bnEl.offsetWidth;bnEl.classList.add('hit');setTimeout(()=>bnEl.classList.remove('hit'),150);blip(240,.04)}
 let lt=performance.now(),fpsA=60,mx=0,my=0;
 addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY});
@@ -392,9 +392,9 @@ function tick(t){
     if(ox<L||ox>Rt){vx*=-.8;ox=Math.max(L,Math.min(Rt,ox));bounce()}
     if(oy<T||oy>B){vy*=-.8;oy=Math.max(T,Math.min(B,oy));bounce()}
     if(age>700){vx+=-ox*.0016*dt;vy+=-oy*.0016*dt;vx*=.97;vy*=.97}
-    if(age>900&&Math.hypot(ox,oy)<14){dropped++;streak=0;pop('DROPPED',cx,cy-26);blip(180,.15);state='return'}
+    if(state==='fly'&&age>900&&Math.hypot(ox,oy)<14){dropped++;streak=0;pop('DROPPED',cx,cy-26);blip(180,.15);state='return'}
   }else if(state==='return'){ox*=.8;oy*=.8;if(Math.hypot(ox,oy)<.5){ox=oy=0;state='home'}}
-  if(state==='home'&&!held&&t-lastTouch>5000&&!orb.classList.contains('idle'))orb.classList.add('idle');
+  if((state==='home'||state==='parked')&&!held&&t-lastTouch>5000&&!orb.classList.contains('idle'))orb.classList.add('idle');
   if(state!=='fly'){orb.classList.remove('fly');if(!held&&state==='home')hint.textContent='hold and drag'}
   orb.style.left=cx+ox+'px';orb.style.top=cy+oy+'px';
   bxEl.style.left=cx+'px';bxEl.style.top=Math.min(innerHeight-110,(cy+R+44+innerHeight-70)/2)+'px';
