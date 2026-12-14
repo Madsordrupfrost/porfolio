@@ -75,15 +75,18 @@ body.held #grid{opacity:1.6}
 #orb.idle{animation:breathe 2.6s ease-in-out infinite,blink 2.6s ease-in-out infinite}
 @keyframes breathe{0%,100%{transform:scale(.9)}50%{transform:scale(1.45)}}
 @keyframes blink{0%,100%{opacity:.55;filter:brightness(.9)}50%{opacity:1;filter:brightness(1.35);box-shadow:0 0 34px 14px #FFE36Bcc,0 0 120px 40px #FF8A3A99}}
+#orb.armed.over{transform:scale(.5)}
 #orb.armed{transform:scale(1.35);box-shadow:0 0 26px 10px #FFE36Bcc,0 0 90px 30px #FF8A3A88}
 #orb.armed .rays{animation-duration:4s}
 #orb.fly{transform:scale(1.15);box-shadow:0 0 34px 14px #FFF3B0,0 0 110px 40px #FF8A3Aaa;cursor:default}
 #hint{display:none;position:absolute;transform:translate(-50%,0);font-size:14px;color:var(--ink)!important;color:var(--dim);pointer-events:none;white-space:nowrap;transition:opacity .3s}
 .node{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;display:grid;place-items:center;z-index:10}
 .node i{width:12px;height:12px;border-radius:50%;background:var(--ink);transition:transform .2s,background .2s}
-.node.hot i,.node:hover i,.node:focus-visible i{transform:scale(1.9);background:var(--on);box-shadow:0 0 0 2px var(--ink)}
+.node:hover i,.node:focus-visible i{transform:scale(1.9);background:var(--on);box-shadow:0 0 0 2px var(--ink)}
+.node.hot i{transform:scale(4);background:var(--ink);box-shadow:0 0 0 1px var(--on),0 0 18px 4px #FFE36B99}
 .node.star i{width:16px;height:16px}
-.node span{position:absolute;left:50%;top:50%;white-space:nowrap;font:700 clamp(13px,1.5vw,17px)/1 "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;pointer-events:none}
+.node span{position:absolute;left:50%;top:50%;white-space:nowrap;font:700 clamp(13px,1.5vw,17px)/1 "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;pointer-events:auto;cursor:pointer;padding:10px 6px;margin:-10px -6px}
+.node:hover span,.node.hot span{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
 #ring{position:absolute;border:1.5px dashed var(--line);border-radius:50%;pointer-events:none;opacity:0;transition:opacity .3s}
 body.held #ring{opacity:1}
 #bounces{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;z-index:6}
@@ -369,10 +372,10 @@ orb.addEventListener('pointermove',e=>{
   if(t-armT>180)orb.classList.add('armed');
   ox=e.clientX-cx;oy=e.clientY-cy;ox=Math.max(-cx+16,Math.min(innerWidth-cx-16,ox));oy=Math.max(-cy+70,Math.min(innerHeight-cy-70,oy));
   last.push([e.clientX,e.clientY,t]);if(last.length>6)last.shift();
-  hotNode=null;nEls.forEach((b,i)=>{const[x,y]=npos(i);const on=Math.hypot(cx+ox-x,cy+oy-y)<40;b.classList.toggle('hot',on);if(on)hotNode=b});
+  hotNode=null;nEls.forEach((b,i)=>{const[x,y]=npos(i);const on=Math.hypot(cx+ox-x,cy+oy-y)<40;b.classList.toggle('hot',on);if(on)hotNode=b});orb.classList.toggle('over',!!hotNode);
 });
 orb.addEventListener('pointerup',e=>{
-  if(!held)return;held=false;orb.classList.remove('armed');document.body.classList.remove('held');hint.textContent='hold and drag';
+  if(!held)return;held=false;orb.classList.remove('armed','over');document.body.classList.remove('held');hint.textContent='hold and drag';
   nEls.forEach(b=>b.classList.remove('hot'));
   if(hotNode){openWin(hotNode.dataset.id);hotNode=null;state='return';return}
   const a=last[0],b=last[last.length-1],dt=Math.max(16,b[2]-a[2]);
