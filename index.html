@@ -95,11 +95,8 @@ body.held #ring{opacity:1}
 #cloud svg{width:100%;height:100%;overflow:visible}
 #cloud .cb{fill:#FFF1DE;stroke:#110703;stroke-width:2.4;stroke-linejoin:round}
 #cloud .ch{fill:none;stroke:#110703;stroke-width:1.2;stroke-linecap:round;opacity:.6}
-#cloud.puff{animation:puff .5s ease-out}
-@keyframes puff{40%{transform:scale(1.18) rotate(-3deg)}}
-#orb.gone{opacity:0!important;transform:scale(.2)!important;transition:opacity .35s,transform .35s}
-#orb.rise{animation:rise .7s ease-out}
-@keyframes rise{from{opacity:0;transform:scale(.3)}}
+#cloud.burst{animation:burst .45s ease-out forwards}
+@keyframes burst{0%{opacity:1;transform:scale(1)}35%{opacity:1;transform:scale(1.25,1.15)}100%{opacity:0;transform:scale(1.7)}}
 #toast{position:absolute;transform:translate(-50%,-50%);font:700 13px "JetBrains Mono",monospace;color:var(--ink);pointer-events:none;opacity:0;z-index:30}
 #toast.go{animation:toast .9s ease-out}
 @keyframes toast{0%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-160%)}}
@@ -364,7 +361,7 @@ function pop(txt,x,y){toast.textContent=txt;toast.style.left=x+'px';toast.style.
 
 orb.addEventListener('pointerdown',e=>{
   e.preventDefault();orb.setPointerCapture(e.pointerId);orb.classList.remove('idle');lastTouch=performance.now();
-  if(state==='fly'||state==='gone')return;
+  if(state==='fly')return;
   held=true;armT=performance.now();state='held';last=[[e.clientX,e.clientY,armT]];document.body.classList.add('held');hint.textContent='hold to select';
 });
 orb.addEventListener('pointermove',e=>{
@@ -387,9 +384,7 @@ orb.addEventListener('pointerup',e=>{
 const cl={el:$('#cloud'),on:false,x:0,y:0,vx:0,end:0,next:performance.now()+6000};
 function spawnCloud(t){for(let k=0;k<20;k++){const x=120+Math.random()*(innerWidth-240),y=120+Math.random()*(innerHeight-260);if(Math.hypot(x-cx,y-cy)>R+120){cl.x=x;cl.y=y;break}}cl.vx=(Math.random()<.5?-1:1)*(.008+Math.random()*.012);cl.on=true;cl.end=t+14000;cl.el.classList.add('on')}
 function hideCloud(t){cl.on=false;cl.el.classList.remove('on');cl.next=t+12000+Math.random()*14000}
-function swallow(){state='gone';orb.classList.remove('fly');orb.classList.add('gone');cl.el.classList.remove('puff');void cl.el.offsetWidth;cl.el.classList.add('puff');pop('into the clouds',cl.x,cl.y-50);blip(300,.2);
-  setTimeout(()=>{ox=oy=0;vx=vy=0;orb.classList.remove('gone');orb.classList.add('rise');state='home';lastTouch=performance.now();setTimeout(()=>orb.classList.remove('rise'),700)},1600);
-  setTimeout(()=>hideCloud(performance.now()),900)}
+function popCloud(t){cl.on=false;cl.el.classList.remove('on');cl.el.classList.add('burst');pop('POP!',cl.x,cl.y-46);blip(520,.08);setTimeout(()=>cl.el.classList.remove('burst'),450);cl.next=t+12000+Math.random()*14000}
 let bounces=0,lastTouch=0,catchArmed=false,flightBounces=0;const CATCH_R=82;
 function catchSun(){caught++;streak++;best=Math.max(best,streak);pop(streak>2?`PERFECT ×${streak}`:'CAUGHT',cx+ox,cy+oy-20);blip(880,.12);state='parked';vx=vy=0;orb.classList.remove('fly');lastTouch=performance.now()}const bnEl=$('#bn'),bxEl=$('#bounces');
 function bounce(){bounces++;flightBounces++;bnEl.textContent=bounces;bnEl.classList.remove('hit');void bnEl.offsetWidth;bnEl.classList.add('hit');setTimeout(()=>bnEl.classList.remove('hit'),150);blip(240,.04)}
@@ -404,7 +399,7 @@ function tick(t){
     s.style.transformOrigin='0 50%';if(flip){s.style.transformOrigin='0 50%'}});
   if(!cl.on&&t>cl.next)spawnCloud(t);
   if(cl.on){cl.x+=cl.vx*dt;if(t>cl.end||cl.x<60||cl.x>innerWidth-60)hideCloud(t);cl.el.style.left=cl.x+'px';cl.el.style.top=cl.y+'px'}
-  if(state==='fly'&&cl.on&&Math.abs(cx+ox-cl.x)<62&&Math.abs(cy+oy-cl.y)<30){swallow()}
+  if(state==='fly'&&cl.on&&Math.abs(cx+ox-cl.x)<62&&Math.abs(cy+oy-cl.y)<30){popCloud(t)}
   if(state==='fly'){
     const age=t-flyT;ox+=vx*dt/16;oy+=vy*dt/16;vx*=.985;vy*=.985;
     const L=-cx+16,Rt=innerWidth-cx-16,T=-cy+70,B=innerHeight-cy-70;
